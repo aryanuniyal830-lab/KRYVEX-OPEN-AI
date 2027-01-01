@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KRYVEX AI</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0b0715;color:white;font-family:Arial,sans-serif;display:flex;justify-content:center;min-height:100vh;padding:20px}
+.app{width:100%;max-width:850px;background:#151022;border:1px solid #38275b;border-radius:20px;display:flex;flex-direction:column;overflow:hidden;min-height:85vh}
+header{padding:22px;border-bottom:1px solid #38275b;text-align:center}
+header h1{margin:0;color:#b99aff;letter-spacing:3px}
+header p{color:#aaa;font-size:13px}
+#messages{flex:1;padding:20px;overflow-y:auto;display:flex;flex-direction:column;gap:15px}
+.msg{padding:13px 16px;border-radius:14px;max-width:85%;line-height:1.5;white-space:pre-wrap}
+.user{background:#7045c5;align-self:flex-end}
+.bot{background:#282039;align-self:flex-start}
+form{display:flex;gap:10px;padding:15px;border-top:1px solid #38275b}
+input{flex:1;min-width:0;background:#211a31;border:1px solid #554078;color:white;padding:14px;border-radius:12px;outline:none}
+button{background:#9463ed;border:0;color:white;padding:0 22px;border-radius:12px;font-weight:bold;cursor:pointer}
+button:disabled{opacity:.5}
+footer{text-align:center;color:#777;font-size:12px;padding:12px}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+<h1>KRYVEX AI</h1>
+<p>Your Smart AI Assistant</p>
+</header>
+<div id="messages">
+<div class="msg bot">Hello! Welcome to KRYVEX AI. How can I help you today?</div>
+</div>
+<form id="chatForm">
+<input id="messageInput" placeholder="Ask KRYVEX anything..." autocomplete="off" required>
+<button id="sendBtn" type="submit">Send</button>
+</form>
+<footer>Made by Krishna Uniyal</footer>
+</div>
+<script>
+const form=document.getElementById("chatForm");
+const input=document.getElementById("messageInput");
+const messages=document.getElementById("messages");
+const sendBtn=document.getElementById("sendBtn");
+let conversationId="";
+
+function addMessage(text,type){
+ const div=document.createElement("div");
+ div.className="msg "+type;
+ div.textContent=text;
+ messages.appendChild(div);
+ messages.scrollTop=messages.scrollHeight;
+ return div;
+}
+
+form.addEventListener("submit",async(e)=>{
+ e.preventDefault();
+ const query=input.value.trim();
+ if(!query)return;
+
+ addMessage(query,"user");
+ input.value="";
+ sendBtn.disabled=true;
+
+ const loading=addMessage("KRYVEX AI is thinking...","bot");
+
+ try{
+  const response=await fetch("/api/chat",{
+   method:"POST",
+   headers:{"Content-Type":"application/json"},
+   body:JSON.stringify({
+    query,
+    conversation_id:conversationId
+   })
+  });
+
+  const data=await response.json();
+  loading.textContent=data.answer||data.error||"Sorry, something went wrong.";
+  if(data.conversation_id)conversationId=data.conversation_id;
+ }catch(error){
+  loading.textContent="Connection error. Please try again.";
+ }
+
+ sendBtn.disabled=false;
+ input.focus();
+});
+</script>
+</body>
+</html>
